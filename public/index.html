@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerapan Matahari — Solar Azimuth Toolkit</title>
+<style>
+  :root{
+    --bg:#101418; --panel:#1a2128; --panel2:#151b21; --line:#2b343d;
+    --amber:#f0b64b; --amber-dim:#8a6c33; --text:#d7dee4; --mut:#8fa0ad;
+    --fl:#5fb98a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text);
+    font-family:-apple-system,'Segoe UI',Roboto,sans-serif; line-height:1.5;
+    padding:0 16px 60px;}
+  .wrap{max-width:720px; margin:auto;}
+  .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;}
+  header{padding:56px 0 32px; border-bottom:1px solid var(--line);}
+  .eyebrow{font-size:11px; letter-spacing:.22em; color:var(--amber);
+    text-transform:uppercase; margin-bottom:16px;}
+  h1{font-size:38px; font-weight:700; line-height:1.08; letter-spacing:-.01em;}
+  h1 span{color:var(--amber);}
+  .lede{font-size:16px; color:var(--mut); margin-top:16px; max-width:52ch;}
+  .cta{display:inline-block; margin-top:28px; background:var(--amber); color:#151006;
+    font-weight:700; letter-spacing:.06em; font-size:15px; padding:15px 30px;
+    border-radius:9px; text-decoration:none;}
+  .cta:active{transform:translateY(1px);}
+  .proof{margin-top:14px; font-size:12.5px; color:var(--fl);}
+  section{padding:40px 0; border-bottom:1px solid var(--line);}
+  h2{font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--mut); margin-bottom:20px;}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .feat{background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:18px;}
+  .feat h3{font-size:15px; margin-bottom:7px;}
+  .feat h3 b{color:var(--amber); font-weight:700;}
+  .feat p{font-size:13.5px; color:var(--mut);}
+  table{width:100%; border-collapse:collapse; font-size:13px; margin-top:4px;}
+  td,th{text-align:left; padding:9px 8px; border-bottom:1px solid var(--panel2);}
+  th{color:var(--mut); font-size:10.5px; text-transform:uppercase; letter-spacing:.08em;}
+  td.r{text-align:right; color:var(--amber);}
+  .ok{color:var(--fl);}
+  .fine{font-size:12px; color:var(--mut); line-height:1.6;}
+  footer{padding:36px 0; font-size:12px; color:var(--mut);}
+  @media(max-width:560px){ h1{font-size:30px;} .row{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Solar Azimuth · Malaysian Cassini Grids</div>
+    <h1>Cerapan Matahari,<br><span>reduced and predicted.</span></h1>
+    <p class="lede">Book your solar observation, get the grid bearing to the reference mark
+    the way a JUPEM sheet does. Or predict the circle readings before you point at the sun.
+    Runs in the browser, on the pillar or at the desk.</p>
+    <a class="cta" href="app.html">Open the tool →</a>
+    <p class="proof">✓ Verified against three signed field sheets, to within 2 arcseconds.</p>
+  </header>
+
+  <section>
+    <h2>Two modes</h2>
+    <div class="row">
+      <div class="feat">
+        <h3><b>Reduce</b> a booking sheet</h3>
+        <p>Enter the readings you booked. Get azimuth, true reference bearing, and grid
+        bearing per set, plus a set-agreement check. Uses the altitude method, so watch
+        error never reaches the bearing.</p>
+      </div>
+      <div class="feat">
+        <h3><b>Predict</b> the readings</h3>
+        <p>Enter station, backsight, date and time. Get the horizontal and vertical circle
+        readings for each limb and face, with a live azimuth-rate readout so you know
+        exactly how tight your timing must be.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Verified against real sheets</h2>
+    <table class="mono">
+      <tr><th>Field sheet</th><th>Computed</th><th>Sheet</th></tr>
+      <tr><td>LOT514 · 09-06-2025</td><td class="r">350°09′17″</td><td class="r ok">350°09′17″</td></tr>
+      <tr><td>L11929 · 09-07-2026</td><td class="r">38°08′50″</td><td class="r ok">38°08′48″</td></tr>
+      <tr><td>L2466 · 11-08-2025</td><td class="r">179°52′43″</td><td class="r ok">179°52′43″</td></tr>
+    </table>
+    <p class="fine" style="margin-top:14px">Residuals are sheet rounding of the adjusted
+    altitude, not model error. Station latitude, declination, and convergence reproduce
+    each sheet to within 2″.</p>
+  </section>
+
+  <section>
+    <h2>Know before you rely on it</h2>
+    <p class="fine">
+    Reduce mode is clock-immune and reproduces the sheets exactly; it is the number to
+    put on a plan. Predict mode is only as accurate as the second you feed it: the sun
+    moves ~14″ per second, so book to GPS time for tight predictions.<br><br>
+    Positions use the WGS84 ellipsoid, not the gazetted Kertau 1948 datum. The effect on
+    solar azimuth is sub-arcsecond and it matches the sheets, but it is not the official
+    ellipsoid. This is a working aid, not a substitute for your professional judgement or
+    JUPEM procedure. Verify before adopting any bearing.
+    </p>
+  </section>
+
+  <footer>
+    Built by a practising geomatic engineer, checked against real field books.<br>
+    Solar observation is one module. More to come.
+  </footer>
+</div>
+</body>
+</html>

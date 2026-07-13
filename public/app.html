@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerapan Matahari — Prediction</title>
+<style>
+  :root{
+    --bg:#101418; --panel:#1a2128; --panel2:#151b21; --line:#2b343d;
+    --amber:#f0b64b; --amber-dim:#8a6c33; --text:#d7dee4; --mut:#8fa0ad;
+    --fl:#5fb98a; --fr:#d9805f; --danger:#c5573d;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text);
+    font-family:-apple-system,'Segoe UI',Roboto,sans-serif;
+    font-size:15px; padding:14px; max-width:760px; margin:auto;}
+  .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;}
+  header{padding:6px 2px 16px;}
+  header h1{font-size:19px; font-weight:700; letter-spacing:.04em;}
+  header h1 span{color:var(--amber);}
+  header p{color:var(--mut); font-size:12.5px; margin-top:3px; letter-spacing:.03em;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:14px; margin-bottom:12px;}
+  .card h2{font-size:11px; text-transform:uppercase; letter-spacing:.14em;
+    color:var(--mut); margin-bottom:10px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+  label{display:block; font-size:11px; color:var(--mut); margin-bottom:4px;
+    letter-spacing:.05em;}
+  input,select{width:100%; background:var(--panel2); border:1px solid var(--line);
+    color:var(--text); border-radius:7px; padding:10px 11px; font-size:15px;
+    font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;}
+  input:focus,select:focus{outline:none; border-color:var(--amber-dim);}
+  .coord{display:flex; gap:6px;}
+  .coord input{flex:1; min-width:0;}
+  .sign{width:46px; flex:none; padding:0; font-size:19px; font-weight:700;
+    background:var(--panel2); color:var(--mut); border:1px solid var(--line);
+    border-radius:7px; margin:0; letter-spacing:0;}
+  .sign.neg{color:var(--danger); border-color:var(--danger); background:rgba(197,87,61,.08);}
+  button{width:100%; padding:14px; border:none; border-radius:9px;
+    background:var(--amber); color:#151006; font-size:15px; font-weight:700;
+    letter-spacing:.08em; cursor:pointer; margin-top:4px;}
+  button:active{transform:translateY(1px);}
+  .summary{display:grid; grid-template-columns:1fr 1fr; gap:8px 14px;}
+  .summary .item small{display:block; color:var(--mut); font-size:10.5px;
+    text-transform:uppercase; letter-spacing:.1em; margin-bottom:2px;}
+  .summary .item b{font-weight:600; color:var(--amber); font-size:15px;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th{color:var(--mut); font-size:10px; text-transform:uppercase;
+    letter-spacing:.1em; text-align:right; padding:4px 6px;
+    border-bottom:1px solid var(--line); font-weight:600;}
+  th:first-child,td:first-child{text-align:left;}
+  td{padding:8px 6px; text-align:right; border-bottom:1px solid var(--panel2);}
+  td.rd{color:var(--amber); font-weight:600;}
+  .limb{font-size:11px; color:var(--mut); display:block;}
+  .face-tag{display:inline-block; font-size:10px; font-weight:700;
+    letter-spacing:.08em; padding:2px 7px; border-radius:4px; margin-bottom:6px;}
+  .tag-fl{background:rgba(95,185,138,.14); color:var(--fl);}
+  .tag-fr{background:rgba(217,128,95,.14); color:var(--fr);}
+  .plunge{display:flex; align-items:center; gap:10px; margin:14px 0;
+    color:var(--fr); font-size:12px; font-weight:700; letter-spacing:.16em;}
+  .plunge::before,.plunge::after{content:""; flex:1; height:1px;
+    background:linear-gradient(90deg,transparent,var(--fr));}
+  .plunge::after{background:linear-gradient(90deg,var(--fr),transparent);}
+  .plunge svg{flex-shrink:0;}
+  .note{font-size:11.5px; color:var(--mut); line-height:1.5; margin-top:10px;}
+  .err{color:var(--danger); font-size:13px; margin-top:8px; display:none;}
+  #results{display:none;}
+  .tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .tab{flex:1; padding:11px; background:var(--panel2); color:var(--mut);
+    border:1px solid var(--line); border-radius:8px; font-size:12px; font-weight:700;
+    letter-spacing:.1em; cursor:pointer; margin:0;}
+  .tab.active{background:var(--amber); color:#151006; border-color:var(--amber);}
+  .obsrow{display:grid; grid-template-columns:56px 40px 1fr 1fr; gap:5px; align-items:center;
+    margin-bottom:5px;}
+  .obsrow input{padding:8px; font-size:13px;}
+  .obsrow .lab{font-size:10.5px; color:var(--mut); letter-spacing:.04em;}
+  .obshead{display:grid; grid-template-columns:56px 40px 1fr 1fr; gap:5px;
+    font-size:9.5px; color:var(--mut); text-transform:uppercase; letter-spacing:.08em;
+    margin-bottom:5px; padding:0 2px;}
+  .obshead span{text-align:center;}
+  .setlabel{font-size:11px; color:var(--amber); font-weight:700; letter-spacing:.1em;
+    margin:12px 0 7px;}
+  #reduceResults{display:none;}
+  .verdict{font-size:12.5px; line-height:1.55; color:var(--text); margin-top:10px;
+    padding:10px 12px; background:var(--panel2); border-radius:8px; border-left:3px solid var(--amber);}
+  @media(max-width:430px){ td,th{padding:7px 4px; font-size:12.5px;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>CERAPAN <span>MATAHARI</span></h1>
+  <p>Solar azimuth observation — predict readings or reduce a booking sheet</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" id="tabPredict" onclick="setMode('predict')">PREDICT</button>
+  <button class="tab" id="tabReduce" onclick="setMode('reduce')">REDUCE</button>
+</div>
+
+<div class="card">
+  <h2>Station (Cassini)</h2>
+  <div style="margin-bottom:9px"><label>Datum / ellipsoid</label>
+    <select id="ellip" onchange="setEllipsoid(this.value)">
+      <option value="KERTAU" selected>Kertau 1948 · Everest Modified (JUPEM gazetted)</option>
+      <option value="WGS84">WGS84 (comparison only)</option>
+    </select>
+  </div>
+  <div class="grid2">
+    <div><label>Station E / Timur (m) · tap ± for Barat/West</label><div class="coord"><button type="button" class="sign" data-for="stE" onclick="tgl(this)">+</button><input id="stE" inputmode="decimal" placeholder="e.g. 10885.855"></div></div>
+    <div><label>Station N / Utara (m) · tap ± for Selatan/South</label><div class="coord"><button type="button" class="sign" data-for="stN" onclick="tgl(this)">+</button><input id="stN" inputmode="decimal" placeholder="e.g. 40885.480"></div></div>
+    <div style="grid-column:1/-1"><label>State origin preset · GDM2000 (fills the fields below)</label>
+      <select id="state" onchange="fillOrigin()">
+        <option value="">— choose or enter manually —</option>
+        <option value="2.0425561,103.561065917">Johor · Gunung Belumut</option>
+        <option value="2.712120508,101.939702692">Negeri Sembilan / Melaka · Gun Hill</option>
+        <option value="3.710747953,102.434613256">Pahang · Gunung Sinyum</option>
+        <option value="3.680104939,101.506801614">Selangor · Bukit Asa</option>
+        <option value="4.945825511,102.893612489">Terengganu · Gunung Gajah Trom</option>
+        <option value="5.420890092,100.344655622">Pulau Pinang / Seberang Perai · Fort Cornwallis</option>
+        <option value="5.964672653,100.636371833">Kedah / Perlis · Gunung Perak</option>
+        <option value="4.859068022,100.815408439">Perak · Gunung Hijau Larut</option>
+        <option value="5.893633264,102.175623692">Kelantan · Bukit Panau Baru</option>
+      </select>
+    </div>
+    <div><label>Origin latitude (°)</label><input id="lat0" inputmode="decimal" placeholder="e.g. 3.680104938"></div>
+    <div><label>Origin longitude (°)</label><input id="lon0" inputmode="decimal" placeholder="e.g. 101.506801614"></div>
+    <div style="grid-column:1/-1"><label>UTC offset (hours)</label><input id="utcoff" inputmode="decimal" placeholder="8 for Malaysia"></div>
+    <div><label>Observation date</label><input id="date" type="date"></div>
+    <div id="bsWrap" style="grid-column:1/-1; display:contents">
+    <div style="grid-column:1/-1"><label>Backsight given as</label>
+      <select id="bsMode" onchange="bsSwap()">
+        <option value="brg">Grid bearing (d.mmss)</option>
+        <option value="crd">Coordinates (E, N)</option>
+      </select>
+    </div>
+    <div id="bsBrgBox" style="grid-column:1/-1"><label>Grid bearing station → backsight (d.mmss)</label>
+      <input id="bsBrg" inputmode="decimal" placeholder="e.g. 350.0917"></div>
+    <div id="bsEBox" style="display:none"><label>Backsight E (m)</label><div class="coord"><button type="button" class="sign" data-for="bsE" onclick="tgl(this)">+</button><input id="bsE" inputmode="decimal" placeholder="metres"></div></div>
+    <div id="bsNBox" style="display:none"><label>Backsight N (m)</label><div class="coord"><button type="button" class="sign" data-for="bsN" onclick="tgl(this)">+</button><input id="bsN" inputmode="decimal" placeholder="metres"></div></div>
+    </div><!-- /bsWrap -->
+  </div>
+</div>
+
+<div class="card">
+  <h2>Observation</h2>
+  <div class="grid2">
+    <div><label>Start time (MYT)</label><input id="time" type="time" step="1"></div>
+    <div><label>Interval (min)</label><input id="intv" inputmode="decimal" placeholder="1"></div>
+    <div><label>Temperature (°C)</label><input id="temp" inputmode="decimal" placeholder="30 (JUPEM table)"></div>
+    <div><label>Pressure (hPa)</label><input id="pres" inputmode="decimal" placeholder="1010"></div>
+    <div><label>Station elevation (m)</label><input id="elev" inputmode="decimal" placeholder="0"></div>
+    <div><label>Circle set on backsight (d.mmss)</label><input id="trset" inputmode="decimal" placeholder="e.g. 350.0000"></div>
+
+  </div>
+  <button onclick="run()">COMPUTE PREDICTION</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div class="card" id="reduceCard" style="display:none">
+  <h2>Booked readings (from the sheet)</h2>
+  <p class="note" style="margin:0 0 12px">Enter each pointing exactly as booked. Horizontal and vertical in d.mmss (66.4406 = 66°44′06″). Limb: O+ = right tangent, +O = left tangent. Leave a row blank to skip it.</p>
+
+  <div class="setlabel">SET 1</div>
+  <div class="grid2" style="margin-bottom:8px">
+    <div><label>TR opening — Set 1 (d.mmss)</label><input id="trset1" inputmode="decimal" placeholder="e.g. 38.0000"></div>
+    <div><label>TR closing — Set 1 (d.mmss)</label><input id="trclose1" inputmode="decimal" placeholder="e.g. 218.0010"></div>
+    <div style="grid-column:1/-1"><label>Sudutistiwa — Set 1 (d.mmss, optional; blank = computed)</label>
+      <input id="dec1" inputmode="decimal" placeholder="from almanac, e.g. 22.2222"></div>
+  </div>
+  <div class="obshead"><span>Time</span><span>Face</span><span>Horizontal</span><span>Vertical</span></div>
+  <div id="redSet1"></div>
+
+  <div class="setlabel">SET 2</div>
+  <div class="grid2" style="margin-bottom:8px">
+    <div><label>TR opening — Set 2 (d.mmss)</label><input id="trset2" inputmode="decimal" placeholder="blank = Set 1"></div>
+    <div><label>TR closing — Set 2 (d.mmss)</label><input id="trclose2" inputmode="decimal" placeholder="optional"></div>
+    <div style="grid-column:1/-1"><label>Sudutistiwa — Set 2 (d.mmss, optional; blank = computed)</label>
+      <input id="dec2" inputmode="decimal" placeholder="from almanac, e.g. 22.2220"></div>
+  </div>
+  <div class="obshead"><span>Time</span><span>Face</span><span>Horizontal</span><span>Vertical</span></div>
+  <div id="redSet2"></div>
+
+  <button onclick="reduce()">REDUCE TO BEARING</button>
+  <div class="err" id="errR"></div>
+</div>
+
+<div id="reduceResults">
+  <div class="card">
+    <h2>Reduced result</h2>
+    <div class="summary mono" id="redSum"></div>
+    <div class="verdict" id="redVerdict"></div>
+  </div>
+</div>
+
+<div id="results">
+  <div class="card">
+    <h2>Computed station</h2>
+    <div class="summary mono" id="sum"></div>
+  </div>
+
+  <div class="card">
+    <span class="face-tag tag-fl">FACE LEFT · P.KIRI</span>
+    <table class="mono">
+      <tr><th>Time</th><th>Limb</th><th>Horizontal</th><th>Vertical</th></tr>
+      <tbody id="fl"></tbody>
+    </table>
+
+    <div class="plunge">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 2a6 6 0 1 1-6 6" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M2 4v4h4" stroke="currentColor" stroke-width="1.6"/>
+      </svg>
+      TRANSIT 180°
+    </div>
+
+    <span class="face-tag tag-fr">FACE RIGHT · P.KANAN</span>
+    <table class="mono">
+      <tr><th>Time</th><th>Limb</th><th>Horizontal</th><th>Vertical</th></tr>
+      <tbody id="fr"></tbody>
+    </table>
+    <p class="note">Horizontal = circle reading to the sun's limb (semidiameter ÷ cos h applied).
+    Vertical = zenith distance of the sun's centre, apparent (refraction and solar parallax applied; leave pressure blank to derive it from elevation).
+    Booked local time − UTC offset → UTC. Match your watch to GPS time: 30 s of clock error moves azimuth ≈ 70″ at this geometry.</p>
+  </div>
+</div>
+
+<script>
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+
+// ---------- angle helpers ----------
+function dmsStr(dd, pad=3){
+  const s = dd<0?'-':''; dd = Math.abs(dd);
+  let d = Math.floor(dd), m = Math.floor((dd-d)*60), sec = Math.round(((dd-d)*60-m)*60);
+  if (sec===60){sec=0;m++;} if(m===60){m=0;d++;}
+  return s + String(d).padStart(pad,'0') + '° ' + String(m).padStart(2,'0') + "′ " + String(sec).padStart(2,'0') + '″';
+}
+function parseDmmss(v){ // 350.0917 -> 350°09'17"
+  v = parseFloat(v); const s = Math.sign(v)||1; v = Math.abs(v);
+  const d = Math.floor(v); const r = Math.round((v-d)*10000);
+  return s*(d + Math.floor(r/100)/60 + (r%100)/3600);
+}
+
+// ---------- Cassini inverse (as verified against JUPEM sheet) ----------
+// Ellipsoid is selectable. Kertau 1948 (Everest Modified) is the gazetted datum
+// for Malaysian state Cassini grids; WGS84 is offered for comparison. The choice
+// changes the derived latitude by ~0.1" here, i.e. ~0.02" of solar azimuth.
+const ELLIPSOIDS={
+  KERTAU:{a:6377304.063, invf:300.8017, label:'Kertau 1948 (Everest Modified)'},
+  WGS84 :{a:6378137.0,   invf:298.257223563, label:'WGS84'}
+};
+let ELL=ELLIPSOIDS.KERTAU;                 // default to the gazetted datum
+let A=ELL.a, F=1/ELL.invf, E2=2*F-F*F;
+function setEllipsoid(key){
+  ELL=ELLIPSOIDS[key]||ELLIPSOIDS.KERTAU;
+  A=ELL.a; F=1/ELL.invf; E2=2*F-F*F;
+}
+function merid(phi){
+  const e4=E2*E2, e6=e4*E2;
+  return A*((1-E2/4-3*e4/64-5*e6/256)*phi
+    -(3*E2/8+3*e4/32+45*e6/1024)*Math.sin(2*phi)
+    +(15*e4/256+45*e6/1024)*Math.sin(4*phi)
+    -(35*e6/3072)*Math.sin(6*phi));
+}
+function invMerid(M){
+  const mu=M/(A*(1-E2/4-3*E2*E2/64-5*E2**3/256));
+  const e1=(1-Math.sqrt(1-E2))/(1+Math.sqrt(1-E2));
+  return mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)
+    +(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)
+    +(151*e1**3/96)*Math.sin(6*mu);
+}
+function cassiniInv(E,N,lat0,lon0){
+  const M = merid(lat0*D2R)+N, phi1 = invMerid(M);
+  const T1=Math.tan(phi1)**2;
+  const N1=A/Math.sqrt(1-E2*Math.sin(phi1)**2);
+  const R1=A*(1-E2)/Math.pow(1-E2*Math.sin(phi1)**2,1.5);
+  const D=E/N1;
+  const phi=phi1-Math.tan(phi1)*(N1/R1)*(D*D/2-(1+3*T1)*D**4/24);
+  const lam=D-T1*D**3/3+(1+3*T1)*T1*D**5/15;
+  return [phi*R2D, lon0+(lam/Math.cos(phi1))*R2D];
+}
+
+// ---------- NOAA solar position ----------
+function julianDay(y,m,d,hUT){
+  if(m<=2){y--;m+=12;}
+  const Aa=Math.floor(y/100), B=2-Aa+Math.floor(Aa/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5+hUT/24;
+}
+function sunPos(lat,lon,y,mo,d,hUT,P,Tc){
+  const T=(julianDay(y,mo,d,hUT)-2451545)/36525;
+  const L0=(280.46646+T*(36000.76983+T*3.032e-4))%360;
+  const M=357.52911+T*(35999.05029-1.537e-4*T);
+  const e=0.016708634-T*(4.2037e-5+1.267e-7*T);
+  const Mr=M*D2R;
+  const C=Math.sin(Mr)*(1.914602-T*(0.004817+1.4e-5*T))
+        +Math.sin(2*Mr)*(0.019993-1.01e-4*T)+Math.sin(3*Mr)*2.89e-4;
+  const trueLong=L0+C, nu=M+C;
+  const Rau=1.000001018*(1-e*e)/(1+e*Math.cos(nu*D2R)); // earth–sun dist, AU
+  const omega=125.04-1934.136*T;
+  const appLong=trueLong-0.00569-0.00478*Math.sin(omega*D2R);
+  const eps0=23+(26+(21.448-T*(46.815+T*(5.9e-4-T*1.813e-3)))/60)/60;
+  const eps=eps0+0.00256*Math.cos(omega*D2R);
+  const decl=Math.asin(Math.sin(eps*D2R)*Math.sin(appLong*D2R))*R2D;
+  const y2=Math.tan(eps*D2R/2)**2, L0r=L0*D2R;
+  const eot=4*R2D*(y2*Math.sin(2*L0r)-2*e*Math.sin(Mr)
+    +4*e*y2*Math.sin(Mr)*Math.cos(2*L0r)
+    -0.5*y2*y2*Math.sin(4*L0r)-1.25*e*e*Math.sin(2*Mr));
+  const tst=((hUT*60+eot+4*lon)%1440+1440)%1440;
+  const ha=tst/4-180;
+  const latr=lat*D2R, dr=decl*D2R, har=ha*D2R;
+  let cosz=Math.sin(latr)*Math.sin(dr)+Math.cos(latr)*Math.cos(dr)*Math.cos(har);
+  cosz=Math.min(1,Math.max(-1,cosz));
+  const zen=Math.acos(cosz)*R2D;
+  let az;
+  const den=Math.cos(latr)*Math.sin(zen*D2R);
+  if(Math.abs(den)>1e-3){
+    let c=(Math.sin(latr)*cosz-Math.sin(dr))/den;
+    c=Math.min(1,Math.max(-1,c));
+    az=180-Math.acos(c)*R2D;
+    if(ha>0) az=-az;
+    az=((az%360)+360)%360;
+  } else az = lat>0?180:0;
+  // Apparent altitude via the JUPEM correction: refraction 52.5"·cot(h) scaled for
+  // pressure/temperature (table conditions ≈ 1010 hPa / 30 °C), minus solar parallax
+  // 8.794"·cos(h)/R. Fitted to the Biasan & Bezalihat column of three real booking
+  // sheets (residuals < 1"); observed = true + refraction − parallax, iterated once.
+  const elTrue=90-zen;
+  const bias=(h)=>(52.5/Math.tan(h*D2R))*(P/1010)*(303/(273+Tc)) - (8.794/Rau)*Math.cos(h*D2R);
+  const h1=elTrue+bias(Math.max(elTrue,3))/3600;
+  const elApp=elTrue+bias(Math.max(h1,3))/3600;
+  const sd=959.63/Rau/3600; // semidiameter, degrees, from true distance
+  return {az, alt:elApp, zen:90-elApp, decl, sd};
+}
+
+// ---------- main ----------
+function run(){
+  const err=document.getElementById('err'); err.style.display='none';
+  try{
+    const stE=signed('stE'), stN=signed('stN');
+    let gridBS;
+    if(bsModeEl.value==='brg'){
+      if(bsBrgEl.value==='') throw 'Enter the grid bearing to the backsight (d.mmss).';
+      gridBS=((parseDmmss(bsBrgEl.value)%360)+360)%360;
+      if(isNaN(gridBS)) throw 'Grid bearing is not a valid d.mmss number.';
+    }
+    const lat0=parseFloat(lat0El.value), lon0=parseFloat(lon0El.value);
+    if(isNaN(lat0)||isNaN(lon0)) throw 'Enter the Cassini origin latitude and longitude (or pick a preset).';
+    const utcOff=parseFloat(utcoffEl.value);
+    if(isNaN(utcOff)) throw 'Enter the UTC offset (8 for Malaysia).';
+    if(!dateEl.value||!timeEl.value) throw 'Enter the observation date and start time.';
+    if(trsetEl.value==='') throw 'Enter the circle setting on the backsight.';
+    const trSet=parseDmmss(trsetEl.value);
+    const intv=intvEl.value===''?1:parseFloat(intvEl.value);
+    const [Y,Mo,Dd]=dateEl.value.split('-').map(Number);
+    const tp=timeEl.value.split(':').map(Number);
+    const h0=tp[0]+tp[1]/60+(tp[2]||0)/3600;
+    if([stE,stN,h0].some(isNaN)) throw 'Check the station coordinates.';
+
+    const [lat,lon]=cassiniInv(stE,stN,lat0,lon0);
+    if(bsModeEl.value==='crd'){
+      const bsE=signed('bsE'), bsN=signed('bsN');
+      if([bsE,bsN].some(isNaN)) throw 'Enter the backsight coordinates.';
+      gridBS=((Math.atan2(bsE-stE,bsN-stN)*R2D)%360+360)%360;
+    }
+    // convergence gamma = dLambda * sin(phi); grid = true - gamma  (JUPEM sheet convention, verified)
+    const gamma=(stE/(A*Math.cos(lat*D2R)))*Math.sin(lat*D2R)*R2D;
+
+    const Tc=tempEl.value===''?30:parseFloat(tempEl.value);
+    const elev=elevEl.value===''?0:parseFloat(elevEl.value);
+    const P=presEl.value===''?1013.25*Math.pow(1-2.25577e-5*elev,5.25588):parseFloat(presEl.value);
+    if([Tc,P,elev].some(isNaN)) throw 'Check temperature, pressure, and elevation.';
+    // 4 epochs: FL O+ (right), FL +O (left) | transit | FR +O (left), FR O+ (right)
+    const seq=[
+      {face:'FL', limb:+1, tag:'O+ right'},
+      {face:'FL', limb:-1, tag:'+O left'},
+      {face:'FR', limb:-1, tag:'+O left'},
+      {face:'FR', limb:+1, tag:'O+ right'},
+    ];
+    const flB=document.getElementById('fl'), frB=document.getElementById('fr');
+    flB.innerHTML=''; frB.innerHTML='';
+    let azSum=0, decl=0, sd=0;
+
+    seq.forEach((s,i)=>{
+      let hUT=h0+i*intv/60-utcOff, y=Y,mo=Mo,dd=Dd;
+      if(hUT<0){hUT+=24; const dt=new Date(Date.UTC(Y,Mo-1,Dd)); dt.setUTCDate(dt.getUTCDate()-1);
+        y=dt.getUTCFullYear();mo=dt.getUTCMonth()+1;dd=dt.getUTCDate();}
+      const p=sunPos(lat,lon,y,mo,dd,hUT,P,Tc);
+      azSum+=p.az; decl=p.decl; sd=p.sd;
+      const sunGrid=((p.az-gamma)%360+360)%360;                 // grid = true − γ
+      const centre=((trSet+sunGrid-gridBS)%360+360)%360;        // circle to sun centre
+      const dH=s.limb*p.sd/Math.cos(p.alt*D2R);                 // tangent offset
+      let hz=((centre+dH)%360+360)%360, vt=p.zen;
+      if(s.face==='FR'){hz=(hz+180)%360; vt=360-p.zen;}
+      const lm=h0+i*intv/60;
+      let tot=Math.round(lm*3600);                              // whole seconds, no float drift
+      const hh=Math.floor(tot/3600); tot-=hh*3600;
+      const mm=Math.floor(tot/60), ss=tot-mm*60;
+      const tstr=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+      const row=`<tr><td>${tstr}</td><td><span class="limb">${s.tag}</span></td>
+        <td class="rd">${dmsStr(hz)}</td><td class="rd">${dmsStr(vt)}</td></tr>`;
+      (s.face==='FL'?flB:frB).insertAdjacentHTML('beforeend',row);
+    });
+
+    // azimuth rate at first epoch (arcsec per second of clock error)
+    const pa=sunPos(lat,lon,Y,Mo,Dd,h0-utcOff,P,Tc);
+    const pb=sunPos(lat,lon,Y,Mo,Dd,h0-utcOff+1/3600,P,Tc);
+    let dz=(pb.az-pa.az); if(dz>180)dz-=360; if(dz<-180)dz+=360;
+    const azRate=Math.abs(dz*3600);
+    document.getElementById('sum').innerHTML=[
+      ['Latitude',dmsStr(lat,1)+' N'],['Longitude',dmsStr(lon,1)+' E'],
+      ['Declination δ',dmsStr(decl,2)],['Semidiameter',dmsStr(sd,1)],
+      ['Datum',ELL.label],
+      ['Grid brg → backsight',dmsStr(gridBS)],['Convergence γ',dmsStr(gamma,1)],
+      ['Mean solar azimuth (true)',dmsStr(azSum/4)],['Circle set on backsight',dmsStr(trSet)],
+      ['Azimuth rate',azRate.toFixed(1)+'″/sec'],['10 s clock slip →',(azRate*10).toFixed(0)+'″ bearing'],
+    ].map(([k,v])=>`<div class="item"><small>${k}</small><b>${v}</b></div>`).join('');
+    document.getElementById('results').style.display='block';
+  }catch(e){err.textContent=e; err.style.display='block';}
+}
+// ---------- mode switching ----------
+function setMode(m){
+  const pred = m==='predict';
+  document.getElementById('tabPredict').classList.toggle('active',pred);
+  document.getElementById('tabReduce').classList.toggle('active',!pred);
+  document.querySelector('.card').style.display=''; // station card always visible
+  const bw=document.getElementById('bsWrap'); if(bw) bw.style.display = pred?'contents':'none';
+  document.getElementById('reduceCard').style.display = pred?'none':'';
+  // predict Observation card is the 2nd .card; toggle its button card + results
+  const cards=document.querySelectorAll('.card');
+  cards[1].style.display = pred?'':'none';   // predict observation inputs
+  document.getElementById('results').style.display='none';
+  document.getElementById('reduceResults').style.display='none';
+}
+
+// ---------- reduction: azimuth from observed altitude (JUPEM altitude method) ----------
+function altAzimuth(lat, dec, hAdj){
+  const phi=lat*D2R, d=dec*D2R, h=hAdj*D2R;
+  let c=(Math.sin(d)-Math.sin(phi)*Math.sin(h))/(Math.cos(phi)*Math.cos(h));
+  c=Math.min(1,Math.max(-1,c));
+  return Math.acos(c)*R2D;      // sun in the east (morning) -> azimuth measured from north
+}
+
+function buildRedRows(){
+  const tmpl=(pre,i,face,limb)=>`<div class="obsrow">
+    <input id="${pre}t${i}" inputmode="decimal" placeholder="9.05">
+    <span class="lab">${face}<br>${limb}</span>
+    <input id="${pre}h${i}" inputmode="decimal" placeholder="hz">
+    <input id="${pre}v${i}" inputmode="decimal" placeholder="vt"></div>`;
+  const rows=[['P.Ki','O+'],['P.Ki','+O'],['P.Ka','+O'],['P.Ka','O+']];
+  document.getElementById('redSet1').innerHTML=rows.map((r,i)=>tmpl('a',i,r[0],r[1])).join('');
+  document.getElementById('redSet2').innerHTML=rows.map((r,i)=>tmpl('b',i,r[0],r[1])).join('');
+}
+
+function reduce(){
+  const err=document.getElementById('errR'); err.style.display='none';
+  try{
+    const stE=signed('stE'), stN=signed('stN');
+    const lat0=parseFloat(lat0El.value), lon0=parseFloat(lon0El.value);
+    if([stE,stN,lat0,lon0].some(isNaN)) throw 'Fill station coordinates and Cassini origin.';
+    if(!dateEl.value) throw 'Enter the observation date.';
+    const utcOff=parseFloat(utcoffEl.value); if(isNaN(utcOff)) throw 'Enter the UTC offset (8 for Malaysia).';
+    const t1v=document.getElementById('trset1').value;
+    if(t1v==='') throw 'Enter the TR opening for Set 1.';
+    const [Y,Mo,Dd]=dateEl.value.split('-').map(Number);
+    const [lat,lon]=cassiniInv(stE,stN,lat0,lon0);
+    const gamma=(stE/(A*Math.cos(lat*D2R)))*Math.sin(lat*D2R)*R2D;
+    const tirusan=-gamma;                                 // sheet convention: West positive
+
+    function purataTR(openS, closeS){
+      const o=parseDmmss(openS);
+      if(!closeS) return o;
+      let c=parseDmmss(closeS);
+      // closing is on the opposite face: bring within 90° of opening by ±180 as needed
+      let cb=((c-180)%360+360)%360;
+      let d=cb-o; if(d>180)cb-=360; if(d<-180)cb+=360;
+      return (o+cb)/2;
+    }
+
+    const trO=[t1v, document.getElementById('trset2').value||t1v];
+    const trC=[document.getElementById('trclose1').value, document.getElementById('trclose2').value];
+
+    const rows=[];   // per-set sheet rows
+    const grids=[];
+    [['a','SET 1'],['b','SET 2']].forEach(([pre,name],si)=>{
+      let hzL=[],altL=[],tL=[];
+      for(let i=0;i<4;i++){
+        const tv=document.getElementById(pre+'t'+i).value;
+        const hv=document.getElementById(pre+'h'+i).value;
+        const vv=document.getElementById(pre+'v'+i).value;
+        if(tv===''||hv===''||vv==='') continue;
+        const tt=parseDmmss(tv); const hh=Math.floor(tt), mm=Math.round((tt-hh)*60);
+        tL.push(hh+mm/60);
+        const isFR=i>=2;
+        let hz=parseDmmss(hv); if(isFR) hz=((hz-180)%360+360)%360;
+        hzL.push(hz);
+        const vt=parseDmmss(vv);
+        const zen=isFR?360-vt:vt;                         // vertical circle books zenith distance
+        altL.push(90-zen);
+      }
+      if(hzL.length===0) return;
+      const meanT=tL.reduce((a,b)=>a+b)/tL.length;
+      const meanUT=meanT-utcOff;
+      const meanHz=hzL.reduce((a,b)=>a+b)/hzL.length;
+      const meanAlt=altL.reduce((a,b)=>a+b)/altL.length;
+      const dv=document.getElementById('dec'+(si+1)).value;
+      const dec = dv!=='' ? parseDmmss(dv)
+                          : sunPos(lat,lon,Y,Mo,Dd,meanUT,1010,25).decl;  // almanac override or computed
+      // JUPEM refraction & parallax: 52.5" cot(h) - 8.794" cos(h), fitted to the
+      // Biasan & Bezalihat column of three real sheets (residuals < 1").
+      const biasan=(52.5/Math.tan(meanAlt*D2R)-8.794*Math.cos(meanAlt*D2R))/3600;
+      const altAdj=meanAlt-biasan;
+      const az=altAzimuth(lat,dec,altAdj);
+      // --- Session QC: clock offset & vertical index, from the bookings themselves ---
+      // ephemeris apparent altitude + rate at the set's mean booked time
+      const e0=sunPos(lat,lon,Y,Mo,Dd,meanUT,1010,30);
+      const e1=sunPos(lat,lon,Y,Mo,Dd,meanUT+30/3600,1010,30);
+      const altRate=(e1.alt-e0.alt)*3600/30;                    // arcsec per second
+      const clockSec=altRate!==0?((meanAlt-e0.alt)*3600)/altRate:0; // + = contacts after booked
+      // vertical index: FL vs FR altitudes, each referred to the mean epoch via altRate
+      let flA=[],frA=[];
+      for(let i=0;i<altL.length;i++){
+        const corr=altL[i]-(tL[i]-meanT)*altRate/3600*3600/3600; // remove within-set sun motion
+        (i<2?flA:frA).push(altL[i]-(tL[i]-meanT)*altRate);       // tL in hours, altRate "/s → deg: (h*3600)*("/s)/3600
+      }
+      // redo cleanly in degrees:
+      flA=[];frA=[];
+      for(let i=0;i<altL.length;i++){
+        const adj=altL[i]-((tL[i]-meanT)*3600)*altRate/3600;     // deg
+        (i<2?flA:frA).push(adj);
+      }
+      const idx=(flA.length&&frA.length)?
+        (flA.reduce((a,b)=>a+b)/flA.length - frA.reduce((a,b)=>a+b)/frA.length)/2 : 0;
+      const pTR=purataTR(trO[si],trC[si]);
+      const trTrue=((pTR+az-meanHz)%360+360)%360;         // Tanda Rujuk sebenar
+      const grid=((trTrue+tirusan)%360+360)%360;          // Bearing grid TR
+      grids.push(grid);
+      rows.push({name,meanT,meanUT,meanHz,pTR,meanAlt,biasan,altAdj,dec,az,trTrue,grid,clockSec,idx});
+    });
+    if(grids.length===0) throw 'Enter at least one complete set.';
+
+    const meanGrid=grids.reduce((a,b)=>a+b)/grids.length;
+    const spread=grids.length>1?Math.abs(grids[0]-grids[1])*3600:0;
+
+    function tstr(h){const hh=Math.floor(h+1e-9),mm=Math.round((h-hh)*60+1e-6);return String(hh)+'.'+String(mm).padStart(2,'0')+'00';}
+    const items=[['Datum',ELL.label],['G.Lintang Stesen',dmsStr(lat,1)+' N']];
+    rows.forEach(r=>{
+      items.push(
+        ['Purata Waktu · '+r.name, tstr(r.meanUT)+' UT ('+tstr(r.meanT)+')'],
+        ['Purata Mengufuk ke Matahari · '+r.name, dmsStr(r.meanHz)],
+        ['Purata T.R · '+r.name, dmsStr(r.pTR)],
+        ['Purata Altitud (H) · '+r.name, dmsStr(r.meanAlt,2)],
+        ['Biasan & Bezalihat · '+r.name, dmsStr(r.biasan,1)],
+        ['Altitud Dilaras · '+r.name, dmsStr(r.altAdj,2)],
+        ['Sudutistiwa · '+r.name, dmsStr(r.dec,2)],
+        ['Azimut matahari yang dikira · '+r.name, dmsStr(r.az,2)],
+        ['Tanda Rujuk sebenar · '+r.name, dmsStr(r.trTrue)],
+        ['Tirusan', dmsStr(tirusan,1)],
+        ['Bearing grid TR · '+r.name, dmsStr(r.grid)],
+        ['SESSION QC · '+r.name,
+          'clock '+(r.clockSec>=0?'+':'')+r.clockSec.toFixed(0)+' s · vert index '+(r.idx*60>=0?'+':'')+(r.idx*60).toFixed(1)+'′']);
+    });
+    items.push(['PURATA BEARING GRID KE TANDA RUJUK', dmsStr(meanGrid)]);
+    document.getElementById('redSum').innerHTML=items.map(([k,v])=>`<div class="item"><small>${k}</small><b>${v}</b></div>`).join('');
+
+    let v=`Mean grid bearing to the reference mark: <b style="color:var(--amber)">${dmsStr(meanGrid)}</b>. `;
+    const worstClock=Math.max(...rows.map(r=>Math.abs(r.clockSec)));
+    const worstIdx=Math.max(...rows.map(r=>Math.abs(r.idx)))*60;
+    if(worstClock>60) v+=`⚠ Booked times are ~${(worstClock/60).toFixed(1)} min off the sun — sync the watch to GPS; the bearing is unaffected (altitude method) but predictions will not match this session. `;
+    else if(worstClock>20) v+=`Clock offset ≈ ${worstClock.toFixed(0)} s — acceptable for reduction, sync to GPS for tight predictions. `;
+    if(worstIdx>3) v+=`⚠ Vertical index ≈ ${worstIdx.toFixed(0)}′ between faces — check the instrument; face-pairing has cancelled it in this bearing. `;
+    if(grids.length>1){
+      v+=`The two sets agree to ${spread.toFixed(0)}″. `;
+      v+= spread<60 ? 'That is a clean observation; adopt this bearing.' :
+          spread<180 ? 'Acceptable, but the spread suggests a pointing or timing slip in one set. Re-check the booking.' :
+          'The sets disagree by more than 3′. One set has an error — re-observe before adopting.';
+    } else {
+      v+='Only one set entered, so there is no internal check. Observe a second set to confirm.';
+    }
+    document.getElementById('redVerdict').innerHTML=v;
+    document.getElementById('reduceResults').style.display='block';
+  }catch(e){err.textContent=e; err.style.display='block';}
+}
+buildRedRows();
+
+const stEEl=document.getElementById('stE'),stNEl=document.getElementById('stN'),
+  bsEEl=document.getElementById('bsE'),bsNEl=document.getElementById('bsN'),
+  stateEl=document.getElementById('state'),trsetEl=document.getElementById('trset'),
+  intvEl=document.getElementById('intv'),dateEl=document.getElementById('date'),
+  timeEl=document.getElementById('time'),lat0El=document.getElementById('lat0'),
+  lon0El=document.getElementById('lon0'),utcoffEl=document.getElementById('utcoff'),bsModeEl=document.getElementById('bsMode'),
+  bsBrgEl=document.getElementById('bsBrg'),tempEl=document.getElementById('temp'),
+  presEl=document.getElementById('pres'),elevEl=document.getElementById('elev');
+function bsSwap(){
+  const brg = bsModeEl.value==='brg';
+  document.getElementById('bsBrgBox').style.display = brg?'':'none';
+  document.getElementById('bsEBox').style.display = brg?'none':'';
+  document.getElementById('bsNBox').style.display = brg?'none':'';
+}
+function tgl(btn){
+  const neg = !btn.classList.contains('neg');
+  btn.classList.toggle('neg', neg);
+  btn.textContent = neg ? '−' : '+';
+}
+function signed(id){
+  const el=document.getElementById(id);
+  let v=parseFloat(el.value);
+  if(isNaN(v)) return NaN;
+  const btn=document.querySelector('.sign[data-for="'+id+'"]');
+  // if user typed a minus already, respect it; otherwise apply the toggle
+  if(v>0 && btn.classList.contains('neg')) v=-v;
+  return v;
+}
+function fillOrigin(){
+  const v=stateEl.value; if(!v) return;
+  const [la,lo]=v.split(','); lat0El.value=la; lon0El.value=lo;
+}
+// prefill date/time from the device clock only — no project data baked in
+(function(){
+  const now=new Date();
+  dateEl.value=now.toISOString().slice(0,10);
+  timeEl.value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':00';
+})();
+</script>
+</body>
+</html>

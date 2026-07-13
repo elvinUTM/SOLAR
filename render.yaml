@@ -1,0 +1,20 @@
+# Render Blueprint — static site, no server, no build step.
+# Push this repo to GitHub, then in Render: New → Blueprint → pick the repo.
+# Render reads this file and serves everything in ./public as a static site.
+
+services:
+  - type: web
+    name: cerapan-matahari
+    runtime: static
+    # No build command needed — the files are already plain HTML/CSS/JS.
+    buildCommand: ""
+    staticPublishPath: ./public
+    # Optional: send unknown paths back to the landing page.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
