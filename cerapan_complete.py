@@ -58,51 +58,20 @@ import math
 # Ellipsoids
 # ----------------------------------------------------------------------------
 
-# Datum/ellipsoid. Per the EPSG registry, the CURRENT official Malaysian state
-# cadastral grids are GDM2000 / GRS 1980, Cassini-Soldner (e.g. EPSG:3380 Selangor
-# Grid, 3383 Kedah/Perlis, 3379 Pahang, 3382 Pinang, 3384 Perak, 3385 Kelantan,
-# 3378 N.Sembilan/Melaka, 3377 Johor). Kertau 1948 / Everest Modified is the LEGACY
-# datum, retained for old plans. For the sun the two differ by <0.06" of azimuth;
-# the choice is about correctness of record, not accuracy.
 ELLIPSOIDS = {
-    'GDM2000': (6378137.0,   298.257222101),  # GRS 1980 — current; per-state grid codes in STATE_EPSG
-    'KERTAU':  (6377304.063, 300.8017),       # Everest Modified — legacy
+    'KERTAU': (6377304.063, 300.8017),        # Everest Modified — JUPEM gazetted
+    'WGS84':  (6378137.0,   298.257223563),   # comparison only
 }
-ELLIPSOID_LABELS = {
-    'GDM2000': 'GDM2000 / GRS 1980',
-    'KERTAU':  'Kertau 1948 / Everest Modified (legacy)',
-}
-
-# Per-state GDM2000 Cassini grid EPSG codes, keyed to the origin latitude.
-# '?' marks codes not visible in the source EPSG screenshot (Terengganu, Perak) —
-# replace with confirmed values before relying on them for a submitted plan.
-STATE_EPSG = {
-    round(2.0425561, 6):   ('EPSG:3377',  'Johor'),
-    round(2.712120508, 6): ('EPSG:3378',  'Negeri Sembilan / Melaka'),
-    round(3.710747953, 6): ('EPSG:3379',  'Pahang'),
-    round(3.680104939, 6): ('EPSG:3380',  'Selangor'),
-    round(4.945825511, 6): ('EPSG:3381?', 'Terengganu'),
-    round(5.420890092, 6): ('EPSG:3382',  'Pulau Pinang / Seberang Perai'),
-    round(5.964672653, 6): ('EPSG:3383',  'Kedah / Perlis'),
-    round(4.859068022, 6): ('EPSG:3384?', 'Perak'),
-    round(5.893633264, 6): ('EPSG:3385',  'Kelantan'),
-}
-
-
-def state_epsg(lat0):
-    """Return (epsg_code, state_name) for a GDM2000 origin latitude, or None.
-    A trailing '?' on the code means it was not confirmed from the EPSG registry."""
-    return STATE_EPSG.get(round(lat0, 6))
-_ACTIVE = 'GDM2000'
+_ACTIVE = 'KERTAU'
 A = ELLIPSOIDS[_ACTIVE][0]
 F = 1.0 / ELLIPSOIDS[_ACTIVE][1]
 E2 = 2 * F - F * F
 
 
 def set_ellipsoid(key):
-    """Select working ellipsoid: 'GDM2000' (default, current) or 'KERTAU' (legacy)."""
+    """Select working ellipsoid: 'KERTAU' (default) or 'WGS84'."""
     global A, F, E2, _ACTIVE
-    _ACTIVE = key if key in ELLIPSOIDS else 'GDM2000'
+    _ACTIVE = key if key in ELLIPSOIDS else 'KERTAU'
     a, invf = ELLIPSOIDS[_ACTIVE]
     A, F = a, 1.0 / invf
     E2 = 2 * F - F * F
@@ -114,9 +83,6 @@ def set_ellipsoid(key):
 # latitudes; all nine match the source table to 0.0000".
 # ----------------------------------------------------------------------------
 
-# EPSG grid codes (GDM2000, Cassini): Johor 3377, N.Sembilan/Melaka 3378,
-# Pahang 3379, Selangor 3380, Terengganu 3381, Pinang 3382, Kedah/Perlis 3383,
-# Perak 3384, Kelantan 3385.
 STATE_ORIGINS = {
     'JOHOR':           (2.0425561,   103.561065917),   # Gunung Belumut
     'NEGERI SEMBILAN': (2.712120508, 101.939702692),   # Gun Hill (shared w/ Melaka)
@@ -394,21 +360,8 @@ def reduce_set(station_e, station_n, state_or_origin, date, utc_offset,
 
     if declination is not None:
         dec = parse_dmmss(declination)
-        dec_source = 'manual'
     else:
-        # Sudut Istiwa priority: official Almanak Falak table (almanak_YYYY.py,
-        # epochs in Malaysian local time) > computed NOAA fallback.
-        dec = None
-        try:
-            import importlib
-            _alm = importlib.import_module(f'almanak_{y}')
-            dec = _alm.declination_at(mo, d, mean_t)
-            dec_source = f'Almanak {y}'
-        except (ImportError, KeyError):
-            pass
-        if dec is None:
-            dec = solar_position(lat, lon, y, mo, d, mean_t - utc_offset)['declination']
-            dec_source = 'computed (NOAA)' 
+        dec = solar_position(lat, lon, y, mo, d, mean_t - utc_offset)['declination']
 
     biasan = jupem_biasan(mean_alt)
     alt_adj = mean_alt - biasan
@@ -432,7 +385,7 @@ def reduce_set(station_e, station_n, state_or_origin, date, utc_offset,
             'purata_altitud': mean_alt, 'biasan_bezalihat': biasan,
             'altitud_dilaras': alt_adj, 'sudutistiwa': dec, 'azimut': az,
             'tanda_rujuk_sebenar': tr_true, 'tirusan': tirusan,
-            'bearing_grid_tr': grid, 'sudutistiwa_source': dec_source}
+            'bearing_grid_tr': grid}
 
 
 # ----------------------------------------------------------------------------
