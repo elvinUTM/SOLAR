@@ -1,0 +1,195 @@
+{
+  "signedSheets": [
+    {
+      "id": "LOT514_2025_06_09",
+      "state": "SELANGOR",
+      "lat0": 3.680104939,
+      "lon0": 101.506801614,
+      "stationE": -10885.855,
+      "stationN": -40885.480,
+      "date": "2025-06-09",
+      "utcOffset": 8,
+      "expectedMeanGrid": "350.0917",
+      "tolSec": 2.0,
+      "sets": [
+        {
+          "name": "SET 1",
+          "trOpen": "350.0000",
+          "trClose": "170.0000",
+          "declination": "22.5618",
+          "expected": {
+            "meanHz": "65.4135",
+            "meanAlt": "27.1440",
+            "biasan": "0.0134",
+            "altAdj": "27.1306",
+            "az": "65.5032",
+            "trTrue": "350.0857",
+            "grid": "350.0917"
+          },
+          "pointings": [
+            { "time": "9.05", "face": "FL", "limb": "O+", "horizontal": "66.0145", "vertical": "63.0548" },
+            { "time": "9.06", "face": "FL", "limb": "+O", "horizontal": "65.2600", "vertical": "62.5209" },
+            { "time": "9.07", "face": "FR", "limb": "+O", "horizontal": "245.2342", "vertical": "297.2130" },
+            { "time": "9.08", "face": "FR", "limb": "O+", "horizontal": "245.5453", "vertical": "297.3509" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L11929_2026_07_09",
+      "state": "SELANGOR",
+      "lat0": 3.680104939,
+      "lon0": 101.506801614,
+      "stationE": -14418.14,
+      "stationN": -80013.53,
+      "date": "2026-07-09",
+      "utcOffset": 8,
+      "expectedMeanGrid": "38.0848",
+      "tolSec": 2.0,
+      "sets": [
+        {
+          "name": "SET 1",
+          "trOpen": "38.0000",
+          "trClose": "218.0010",
+          "declination": "22.2222",
+          "expected": {
+            "pTR": "38.0005",
+            "az": "66.3022",
+            "grid": "38.0827"
+          },
+          "pointings": [
+            { "time": "9.05", "face": "FL", "limb": "O+", "horizontal": "66.4406", "vertical": "64.3139" },
+            { "time": "9.06", "face": "FL", "limb": "+O", "horizontal": "66.0636", "vertical": "64.1555" },
+            { "time": "9.08", "face": "FR", "limb": "+O", "horizontal": "246.0308", "vertical": "296.0932" },
+            { "time": "9.09", "face": "FR", "limb": "O+", "horizontal": "246.3547", "vertical": "296.2352" }
+          ]
+        },
+        {
+          "name": "SET 2",
+          "trOpen": "38.0000",
+          "trClose": "218.0004",
+          "declination": "22.2220",
+          "expected": {
+            "pTR": "38.0002",
+            "az": "66.1554",
+            "grid": "38.0909"
+          },
+          "pointings": [
+            { "time": "9.12", "face": "FL", "limb": "O+", "horizontal": "66.2826", "vertical": "62.5537" },
+            { "time": "9.13", "face": "FL", "limb": "+O", "horizontal": "65.5037", "vertical": "62.4243" },
+            { "time": "9.14", "face": "FR", "limb": "+O", "horizontal": "245.4806", "vertical": "297.3231" },
+            { "time": "9.15", "face": "FR", "limb": "O+", "horizontal": "246.2137", "vertical": "297.4658" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L2466_2025_08_11",
+      "state": "SELANGOR",
+      "lat0": 3.680104939,
+      "lon0": 101.506801614,
+      "stationE": -222.93,
+      "stationN": -86809.31,
+      "date": "2025-08-11",
+      "utcOffset": 8,
+      "expectedMeanGrid": "179.5243",
+      "tolSec": 2.0,
+      "sets": [
+        {
+          "name": "SET 1",
+          "trOpen": "179.0000",
+          "trClose": "359.0001",
+          "declination": "15.1444",
+          "expected": {
+            "az": "74.5447",
+            "grid": "179.5243"
+          },
+          "pointings": [
+            { "time": "8.25", "face": "FL", "limb": "O+", "horizontal": "74.1507", "vertical": "70.3024" },
+            { "time": "8.26", "face": "FL", "limb": "+O", "horizontal": "73.4353", "vertical": "70.1624" },
+            { "time": "8.27", "face": "FR", "limb": "+O", "horizontal": "253.4619", "vertical": "285.5433" },
+            { "time": "8.28", "face": "FR", "limb": "O+", "horizontal": "254.2302", "vertical": "286.1110" }
+          ]
+        },
+        {
+          "name": "SET 2",
+          "trOpen": "179.0000",
+          "trClose": "0.0003",
+          "declination": "15.1440",
+          "expected": {
+            "az": "74.5219",
+            "grid": "179.5244"
+          },
+          "pointings": [
+            { "time": "8.30", "face": "FL", "limb": "O+", "horizontal": "74.4242", "vertical": "70.2504" },
+            { "time": "8.31", "face": "FL", "limb": "+O", "horizontal": "74.1058", "vertical": "70.0937" },
+            { "time": "8.32", "face": "FR", "limb": "+O", "horizontal": "254.1343", "vertical": "288.0450" },
+            { "time": "8.33", "face": "FR", "limb": "O+", "horizontal": "254.5104", "vertical": "288.2043" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JOHOR_2026_10_30",
+      "state": "JOHOR",
+      "lat0": 2.0425561,
+      "lon0": 103.561065917,
+      "stationE": -55831.714,
+      "stationN": -21898.836,
+      "date": "2026-10-30",
+      "utcOffset": 8,
+      "expectedLat": "1.5040",
+      "expectedTirusan": "0.0058",
+      "expectedMeanGrid": "1.1942",
+      "tolSec": 3.5,
+      "sets": [
+        {
+          "name": "SET 1",
+          "trOpen": "350.0000",
+          "trClose": "170.0000",
+          "declination": "-13.4316",
+          "expected": {
+            "meanHz": "95.0333",
+            "meanAlt": "26.4402",
+            "az": "106.2217",
+            "grid": "1.1942"
+          },
+          "pointings": [
+            { "time": "8.43", "face": "FL", "limb": "O+", "horizontal": "95.2037", "vertical": "63.2517" },
+            { "time": "8.43", "face": "FL", "limb": "+O", "horizontal": "94.4437", "vertical": "63.2121" },
+            { "time": "8.44", "face": "FR", "limb": "+O", "horizontal": "274.4523", "vertical": "296.4834" },
+            { "time": "8.44", "face": "FR", "limb": "O+", "horizontal": "275.2336", "vertical": "296.5412" }
+          ]
+        },
+        {
+          "name": "SET 2",
+          "trOpen": "350.0000",
+          "trClose": "170.0000",
+          "declination": "-13.4321",
+          "expected": {
+            "meanHz": "95.2220",
+            "meanAlt": "28.2311",
+            "az": "106.4104",
+            "grid": "1.1942"
+          },
+          "pointings": [
+            { "time": "8.50", "face": "FL", "limb": "O+", "horizontal": "95.3857", "vertical": "61.4500" },
+            { "time": "8.50", "face": "FL", "limb": "+O", "horizontal": "95.0303", "vertical": "61.4121" },
+            { "time": "8.51", "face": "FR", "limb": "+O", "horizontal": "275.0457", "vertical": "298.2739" },
+            { "time": "8.51", "face": "FR", "limb": "O+", "horizontal": "275.4224", "vertical": "298.3128" }
+          ]
+        }
+      ]
+    }
+  ],
+  "roundTripCases": [
+    { "label": "Morning normal (Jun 09:05)",          "state": "SELANGOR", "lat0": 3.680104939, "lon0": 101.506801614, "stationE": -10885.855, "stationN": -40885.480, "date": "2025-06-09", "startTime": "09:05:00", "backsight": "350.0917", "trOpen": "350.0000", "tolSec": 5.0 },
+    { "label": "Morning negative dec (Dec 09:05)",    "state": "SELANGOR", "lat0": 3.680104939, "lon0": 101.506801614, "stationE": -10885.855, "stationN": -40885.480, "date": "2025-12-18", "startTime": "09:05:00", "backsight": "120.3000", "trOpen": "0.0000",   "tolSec": 5.0 },
+    { "label": "Early morning UT<0 (Dec 07:30)",      "state": "SELANGOR", "lat0": 3.680104939, "lon0": 101.506801614, "stationE": -10885.855, "stationN": -40885.480, "date": "2025-12-18", "startTime": "07:30:00", "backsight": "120.3000", "trOpen": "0.0000",   "tolSec": 5.0 },
+    { "label": "Afternoon (Jun 16:00)",               "state": "SELANGOR", "lat0": 3.680104939, "lon0": 101.506801614, "stationE": -10885.855, "stationN": -40885.480, "date": "2025-06-09", "startTime": "16:00:00", "backsight": "350.0917", "trOpen": "350.0000", "tolSec": 5.0 },
+    { "label": "Afternoon negative dec (Dec 16:30)",  "state": "SELANGOR", "lat0": 3.680104939, "lon0": 101.506801614, "stationE": -10885.855, "stationN": -40885.480, "date": "2025-12-18", "startTime": "16:30:00", "backsight": "120.3000", "trOpen": "0.0000",   "tolSec": 5.0 },
+    { "label": "Hz crosses 0/360 morning",            "state": "SELANGOR", "lat0": 3.680104939, "lon0": 101.506801614, "stationE": -10885.855, "stationN": -40885.480, "date": "2025-06-09", "startTime": "09:05:00", "backsight": "65.5000",  "trOpen": "0.0000",   "tolSec": 5.0 },
+    { "label": "Hz crosses 0/360 afternoon",          "state": "SELANGOR", "lat0": 3.680104939, "lon0": 101.506801614, "stationE": -10885.855, "stationN": -40885.480, "date": "2025-06-09", "startTime": "16:00:00", "backsight": "299.4500", "trOpen": "0.0000",   "tolSec": 5.0 },
+    { "label": "Backsight near 0/360",                "state": "SELANGOR", "lat0": 3.680104939, "lon0": 101.506801614, "stationE": -10885.855, "stationN": -40885.480, "date": "2025-06-09", "startTime": "09:05:00", "backsight": "359.5955", "trOpen": "359.5955", "tolSec": 5.0 }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "cerapan-matahari",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cerapan Matahari solar azimuth prediction & JUPEM sheet reduction toolkit",
+  "scripts": {
+    "test": "npm run test:js && npm run test:py",
+    "test:js": "node --test tests/*.test.js",
+    "test:py": "python3 -m unittest discover -s tests -v"
+  }
+}

@@ -59,8 +59,9 @@ import math
 # ----------------------------------------------------------------------------
 
 ELLIPSOIDS = {
-    'KERTAU': (6377304.063, 300.8017),        # Everest Modified — JUPEM gazetted
-    'WGS84':  (6378137.0,   298.257223563),   # comparison only
+    'KERTAU':  (6377304.063, 300.8017),        # Everest Modified — JUPEM legacy
+    'GDM2000': (6378137.0,   298.257222101),   # GRS 1980 — GDM2000 current
+    'WGS84':   (6378137.0,   298.257223563),   # comparison only
 }
 _ACTIVE = 'KERTAU'
 A = ELLIPSOIDS[_ACTIVE][0]
@@ -68,8 +69,18 @@ F = 1.0 / ELLIPSOIDS[_ACTIVE][1]
 E2 = 2 * F - F * F
 
 
+def _ellipsoid_params(ellipsoid=None):
+    """Return (a, e2) for the requested ellipsoid key or the active global default."""
+    if ellipsoid is None:
+        return A, E2
+    key = ellipsoid.upper() if isinstance(ellipsoid, str) else _ACTIVE
+    a, invf = ELLIPSOIDS.get(key, ELLIPSOIDS[_ACTIVE])
+    f = 1.0 / invf
+    return a, 2 * f - f * f
+
+
 def set_ellipsoid(key):
-    """Select working ellipsoid: 'KERTAU' (default) or 'WGS84'."""
+    """Select working ellipsoid: 'KERTAU' (default), 'GDM2000', or 'WGS84'."""
     global A, F, E2, _ACTIVE
     _ACTIVE = key if key in ELLIPSOIDS else 'KERTAU'
     a, invf = ELLIPSOIDS[_ACTIVE]
@@ -113,6 +124,25 @@ def parse_dmmss(v):
     return sign * (d + (rem // 100) / 60.0 + (rem % 100) / 3600.0)
 
 
+def parse_time(v):
+    """Parse '9.05', '9.0530', '09:05', or '09:05:30' into decimal hours."""
+    if isinstance(v, str) and ':' in v:
+        parts = [float(x) for x in v.strip().split(':')]
+        return parts[0] + (parts[1] / 60.0 if len(parts) > 1 else 0.0) + (parts[2] / 3600.0 if len(parts) > 2 else 0.0)
+    return parse_dmmss(v)
+
+
+def angle_diff(a, b):
+    """Signed shortest angular difference a - b in (-180, 180]."""
+    return (a - b + 180.0) % 360.0 - 180.0
+
+
+def mean_angle(angles):
+    """Circular mean for clustered bearings / circle readings (degrees)."""
+    ref = angles[0]
+    return (ref + sum(angle_diff(a, ref) for a in angles) / len(angles)) % 360.0
+
+
 def dms(dd, pad=3):
     """Degrees → `DDD° MM' SS"` string (rounded to whole seconds)."""
     sign = '-' if dd < 0 else ''
@@ -133,39 +163,45 @@ def dms(dd, pad=3):
 # Cassini-Soldner inverse (grid E/N → geographic lat/lon)
 # ----------------------------------------------------------------------------
 
-def _meridional_arc(phi):
-    e4, e6 = E2 * E2, E2 ** 3
-    return A * ((1 - E2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi
-                - (3 * E2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * math.sin(2 * phi)
+def _meridional_arc(phi, a=None, e2=None):
+    if a is None or e2 is None:
+        a, e2 = A, E2
+    e4, e6 = e2 * e2, e2 ** 3
+    return a * ((1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi
+                - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * math.sin(2 * phi)
                 + (15 * e4 / 256 + 45 * e6 / 1024) * math.sin(4 * phi)
                 - (35 * e6 / 3072) * math.sin(6 * phi))
 
 
-def _inverse_meridional(M):
-    mu = M / (A * (1 - E2 / 4 - 3 * E2 ** 2 / 64 - 5 * E2 ** 3 / 256))
-    e1 = (1 - math.sqrt(1 - E2)) / (1 + math.sqrt(1 - E2))
+def _inverse_meridional(M, a=None, e2=None):
+    if a is None or e2 is None:
+        a, e2 = A, E2
+    mu = M / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256))
+    e1 = (1 - math.sqrt(1 - e2)) / (1 + math.sqrt(1 - e2))
     return (mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * math.sin(2 * mu)
             + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * math.sin(4 * mu)
             + (151 * e1 ** 3 / 96) * math.sin(6 * mu))
 
 
-def cassini_inverse(E, N, lat0_deg, lon0_deg):
+def cassini_inverse(E, N, lat0_deg, lon0_deg, ellipsoid=None):
     """Cassini grid coordinates (m, relative to state origin) → lat/lon (deg)."""
-    M = _meridional_arc(math.radians(lat0_deg)) + N
-    phi1 = _inverse_meridional(M)
+    a, e2 = _ellipsoid_params(ellipsoid)
+    M = _meridional_arc(math.radians(lat0_deg), a, e2) + N
+    phi1 = _inverse_meridional(M, a, e2)
     T1 = math.tan(phi1) ** 2
-    N1 = A / math.sqrt(1 - E2 * math.sin(phi1) ** 2)
-    R1 = A * (1 - E2) / (1 - E2 * math.sin(phi1) ** 2) ** 1.5
+    N1 = a / math.sqrt(1 - e2 * math.sin(phi1) ** 2)
+    R1 = a * (1 - e2) / (1 - e2 * math.sin(phi1) ** 2) ** 1.5
     D = E / N1
     phi = phi1 - math.tan(phi1) * (N1 / R1) * (D ** 2 / 2 - (1 + 3 * T1) * D ** 4 / 24)
     lam = D - T1 * D ** 3 / 3 + (1 + 3 * T1) * T1 * D ** 5 / 15
     return math.degrees(phi), lon0_deg + math.degrees(lam / math.cos(phi1))
 
 
-def grid_convergence(E, lat_deg):
+def grid_convergence(E, lat_deg, ellipsoid=None):
     """gamma (deg): +east of origin, −west. Sheet tirusan = −gamma."""
+    a, _ = _ellipsoid_params(ellipsoid)
     phi = math.radians(lat_deg)
-    return math.degrees((E / (A * math.cos(phi))) * math.sin(phi))
+    return math.degrees((E / (a * math.cos(phi))) * math.sin(phi))
 
 
 # ----------------------------------------------------------------------------
@@ -226,7 +262,7 @@ def solar_position(lat, lon, y, mo, d, hour_ut):
     else:
         az = 180.0 if lat > 0 else 0.0
     return {'declination': decl, 'azimuth': az,
-            'true_altitude': 90 - zen, 'distance_au': R_au}
+            'true_altitude': 90 - zen, 'distance_au': R_au, 'hour_angle': ha}
 
 
 # ----------------------------------------------------------------------------
@@ -250,12 +286,15 @@ def apparent_altitude(true_alt_deg, pressure=1010.0, temperature=30.0, dist_au=1
     return true_alt_deg + jupem_biasan(max(h1, 3), pressure, temperature, dist_au)
 
 
-def altitude_azimuth(lat_deg, dec_deg, alt_adj_deg):
-    """Altitude-method azimuth (the clock-immune JUPEM computation)."""
+def altitude_azimuth(lat_deg, dec_deg, alt_adj_deg, is_afternoon=False):
+    """Altitude-method azimuth (the clock-immune JUPEM computation).
+    Morning (east of meridian): acos(c) in [0°, 180°].
+    Afternoon (west of meridian): 360° − acos(c) in [180°, 360°]."""
     phi, dd, h = (math.radians(x) for x in (lat_deg, dec_deg, alt_adj_deg))
     c = ((math.sin(dd) - math.sin(phi) * math.sin(h))
          / (math.cos(phi) * math.cos(h)))
-    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+    az = math.degrees(math.acos(max(-1.0, min(1.0, c))))
+    return (360.0 - az) % 360.0 if is_afternoon else az
 
 
 # ----------------------------------------------------------------------------
@@ -264,7 +303,7 @@ def altitude_azimuth(lat_deg, dec_deg, alt_adj_deg):
 
 def predict(station_e, station_n, state_or_origin, date, start_local, utc_offset=8,
             backsight_bearing=None, backsight_en=None, circle_on_backsight='0.0000',
-            interval_min=1.0, pressure=1010.0, temperature=30.0):
+            interval_min=1.0, pressure=1010.0, temperature=30.0, ellipsoid=None):
     """
     Returns list of 4 pointings: dicts with time, face, limb, horizontal,
     vertical (zenith distance convention, FR = 360 − zenith, hz + 180).
@@ -276,8 +315,8 @@ def predict(station_e, station_n, state_or_origin, date, start_local, utc_offset
     """
     origin = (STATE_ORIGINS[state_or_origin.upper()]
               if isinstance(state_or_origin, str) else state_or_origin)
-    lat, lon = cassini_inverse(station_e, station_n, *origin)
-    gamma = grid_convergence(station_e, lat)
+    lat, lon = cassini_inverse(station_e, station_n, *origin, ellipsoid=ellipsoid)
+    gamma = grid_convergence(station_e, lat, ellipsoid=ellipsoid)
     if backsight_bearing is not None:
         grid_bs = parse_dmmss(backsight_bearing) % 360
     elif backsight_en is not None:
@@ -319,7 +358,7 @@ def predict(station_e, station_n, state_or_origin, date, start_local, utc_offset
 
 def reduce_set(station_e, station_n, state_or_origin, date, utc_offset,
                circle_on_backsight, pointings,
-               circle_closing=None, declination=None):
+               circle_closing=None, declination=None, ellipsoid=None):
     """
     One observation set → every sheet row.
 
@@ -334,48 +373,42 @@ def reduce_set(station_e, station_n, state_or_origin, date, utc_offset,
     """
     origin = (STATE_ORIGINS[state_or_origin.upper()]
               if isinstance(state_or_origin, str) else state_or_origin)
-    lat, lon = cassini_inverse(station_e, station_n, *origin)
-    gamma = grid_convergence(station_e, lat)
+    lat, lon = cassini_inverse(station_e, station_n, *origin, ellipsoid=ellipsoid)
+    gamma = grid_convergence(station_e, lat, ellipsoid=ellipsoid)
     tirusan = -gamma
     y, mo, d = map(int, date.split('-'))
 
     hz_list, alt_list, t_list = [], [], []
     for p in pointings:
-        tt = parse_dmmss(p['time'])
-        hh = int(tt)
-        mm = round((tt - hh) * 60)
-        t_list.append(hh + mm / 60.0)
+        t_list.append(parse_time(p['time']))
         is_fr = p['face'].upper() == 'FR'
         hz = parse_dmmss(p['horizontal'])
-        if is_fr:
-            hz = (hz - 180) % 360
+        hz = ((hz - 180) if is_fr else hz) % 360
         hz_list.append(hz)
         vt = parse_dmmss(p['vertical'])
         zenith = (360 - vt) if is_fr else vt
         alt_list.append(90 - zenith)
 
     mean_t = sum(t_list) / len(t_list)
-    mean_hz = sum(hz_list) / len(hz_list)
+    mean_hz = mean_angle(hz_list)
     mean_alt = sum(alt_list) / len(alt_list)
 
+    sol = solar_position(lat, lon, y, mo, d, mean_t - utc_offset)
     if declination is not None:
         dec = parse_dmmss(declination)
     else:
-        dec = solar_position(lat, lon, y, mo, d, mean_t - utc_offset)['declination']
+        dec = sol['declination']
 
     biasan = jupem_biasan(mean_alt)
     alt_adj = mean_alt - biasan
-    az = altitude_azimuth(lat, dec, alt_adj)
+    az = altitude_azimuth(lat, dec, alt_adj, is_afternoon=(sol['hour_angle'] > 0))
 
-    tr = parse_dmmss(circle_on_backsight)
+    tr = parse_dmmss(circle_on_backsight) % 360
     if circle_closing is not None:
-        cb = (parse_dmmss(circle_closing) - 180) % 360
-        dd_ = cb - tr
-        if dd_ > 180:
-            cb -= 360
-        if dd_ < -180:
-            cb += 360
-        tr = (tr + cb) / 2.0                                  # Purata T.R
+        c_raw = parse_dmmss(circle_closing) % 360
+        same_face = abs(angle_diff(c_raw, tr)) < 90.0
+        cb = c_raw if same_face else (c_raw - 180.0) % 360
+        tr = mean_angle([tr, cb])                             # Purata T.R
 
     tr_true = (tr + az - mean_hz) % 360                       # Tanda Rujuk sebenar
     grid = (tr_true + tirusan) % 360                          # Bearing grid TR
